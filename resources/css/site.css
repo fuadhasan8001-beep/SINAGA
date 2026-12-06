@@ -767,7 +767,7 @@ body{overflow-x:hidden;background:radial-gradient(ellipse at 8% 28%,rgba(216,242
 @media(max-width:380px){.clubs{grid-template-columns:minmax(0,1fr)}.club-card img,.club-photo-placeholder{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){.scroll-reveal,.scroll-reveal.is-revealed{opacity:1;transform:none;transition:none}.hero::before,.hero::after{animation:none!important}.btn,.nav-spmb-cta,.club-card,.club-card img,.gallery-item,.gallery-item img,.gallery-lightbox-nav,.up{transition:none!important}}
 @media(max-width:900px){.instagram-feed-frame iframe{height:clamp(460px,68vw,580px)}}
-@media(max-width:650px){.instagram-feed-frame{border-radius:12px}.instagram-feed-frame iframe{height:clamp(460px,125vw,560px)}}
+@media(max-width:650px){.instagram-feed-section,.instagram-feed-section>.container{max-width:100%;min-width:0;overflow-x:clip}.instagram-feed-frame{border-radius:12px;overscroll-behavior-x:none}.instagram-feed-frame iframe{height:clamp(460px,125vw,560px);touch-action:pan-y}}
 @media(max-width:360px){.instagram-feed-frame iframe{height:500px}}
 
 /* Justify only descriptive paragraphs; headings, metadata, and actions retain their alignment. */
