@@ -21,16 +21,41 @@
     </section>
 
     <section class="spmb-editor-card" aria-labelledby="spmbAnnouncementHeading">
-        <div class="spmb-editor-card__heading"><span class="spmb-editor-card__number">02</span><div><h2 id="spmbAnnouncementHeading">Pengumuman</h2><p>Tulis informasi SPMB yang ingin dibaca calon murid dan orang tua.</p></div></div>
+        <div class="spmb-editor-card__heading"><span class="spmb-editor-card__number">02</span><div><h2 id="spmbAnnouncementHeading">Informasi pendaftaran</h2><p>Atur judul, tahun ajaran, tautan pendaftaran, dan pengumuman SPMB.</p></div></div>
+        <div class="spmb-editor-fields-grid">
+            <label class="spmb-editor-field" for="spmbTitle">Judul halaman
+                <input id="spmbTitle" type="text" name="title" maxlength="180" required value="{{ old('title',$settings->title) }}" placeholder="Penerimaan Murid Baru">
+                @error('title')<span class="spmb-editor-error">{{ $message }}</span>@enderror
+            </label>
+            <label class="spmb-editor-field" for="spmbSchoolYear">Tahun ajaran
+                <input id="spmbSchoolYear" type="text" name="school_year" maxlength="30" value="{{ old('school_year',$settings->school_year) }}" placeholder="2027/2028">
+                @error('school_year')<span class="spmb-editor-error">{{ $message }}</span>@enderror
+            </label>
+        </div>
         <label class="spmb-editor-field" for="spmbAnnouncement">Teks pengumuman
             <textarea id="spmbAnnouncement" name="introduction" rows="10" maxlength="5000">{{ old('introduction',$settings->introduction) }}</textarea>
-            <small>Maksimal 5.000 karakter. Baris baru akan dipertahankan pada halaman pengunjung.</small>
+            <small>Maksimal 5.000 karakter. Baris kosong memisahkan paragraf. Awali daftar dengan tanda - atau angka, dan gunakan **teks** untuk teks tebal.</small>
             @error('introduction')<span class="spmb-editor-error">{{ $message }}</span>@enderror
+        </label>
+        <label class="spmb-editor-field" for="spmbRegistrationUrl">Tautan pendaftaran (opsional)
+            <input id="spmbRegistrationUrl" type="url" name="registration_url" maxlength="2048" value="{{ old('registration_url',$settings->registration_url) }}" placeholder="https://contoh.id/daftar">
+            <small>Tombol pendaftaran hanya tampil jika tautan diisi.</small>
+            @error('registration_url')<span class="spmb-editor-error">{{ $message }}</span>@enderror
         </label>
     </section>
 
     <section class="spmb-editor-card" aria-labelledby="spmbContactHeading">
-        <div class="spmb-editor-card__heading"><span class="spmb-editor-card__number">03</span><div><h2 id="spmbContactHeading">Contact person</h2><p>Masukkan nomor WhatsApp panitia yang dapat dihubungi pengunjung.</p></div></div>
+        <div class="spmb-editor-card__heading"><span class="spmb-editor-card__number">03</span><div><h2 id="spmbContactHeading">Narahubung panitia</h2><p>Masukkan identitas dan nomor WhatsApp panitia SPMB.</p></div></div>
+        <div class="spmb-editor-fields-grid">
+            <label class="spmb-editor-field" for="spmbContactName">Nama panitia
+                <input id="spmbContactName" type="text" name="contact_name" maxlength="120" value="{{ old('contact_name',$settings->contact_name) }}" placeholder="Nama contact person">
+                @error('contact_name')<span class="spmb-editor-error">{{ $message }}</span>@enderror
+            </label>
+            <label class="spmb-editor-field" for="spmbContactRole">Peran (opsional)
+                <input id="spmbContactRole" type="text" name="contact_role" maxlength="120" value="{{ old('contact_role',$settings->contact_role) }}" placeholder="Panitia SPMB">
+                @error('contact_role')<span class="spmb-editor-error">{{ $message }}</span>@enderror
+            </label>
+        </div>
         <label class="spmb-editor-field" for="spmbWhatsapp">Nomor contact person
             <input id="spmbWhatsapp" type="tel" name="contact_whatsapp" inputmode="tel" autocomplete="tel" pattern="[+0-9().\s-]{9,24}" maxlength="24" value="{{ old('contact_whatsapp',$settings->contact_whatsapp) }}" placeholder="0812-3456-7890">
             <small>Gunakan nomor Indonesia 08…, 62…, atau +62…. Nomor disimpan dalam format internasional.</small>

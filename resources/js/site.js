@@ -360,11 +360,12 @@ initializePublicPage();
 let publicNavigationRequest=null;
 const isSamePublicPage=url=>url.pathname===window.location.pathname&&url.search===window.location.search;
 const replacePublicPage=async(url,{historyMode='push'}={})=>{
+    const requestedUrl=new URL(url,window.location.href);
     publicNavigationRequest?.abort();
     const controller=new AbortController();
     publicNavigationRequest=controller;
     try{
-        const response=await fetch(url,{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'},signal:controller.signal});
+        const response=await fetch(requestedUrl.href,{credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'},signal:controller.signal});
         if(!response.ok)throw new Error(`Navigation failed with ${response.status}`);
         const nextDocument=new DOMParser().parseFromString(await response.text(),'text/html');
         const nextHeader=nextDocument.querySelector('.nav-wrap');
@@ -379,7 +380,7 @@ const replacePublicPage=async(url,{historyMode='push'}={})=>{
         }
         if(historyMode==='push'){
             history.replaceState({...history.state,scrollY:window.scrollY},'',window.location.href);
-            history.pushState({},'',response.url);
+            history.pushState({},'',requestedUrl.href);
         }
         document.title=nextDocument.title;
         document.body.className=nextDocument.body.className;
@@ -390,7 +391,7 @@ const replacePublicPage=async(url,{historyMode='push'}={})=>{
         document.querySelector('footer.footer')?.replaceWith(nextFooter);
         document.getElementById('upBtn')?.replaceWith(nextUp);
         initializePublicPage();
-        const target=new URL(response.url).hash.slice(1)||document.body.dataset.scrollTarget;
+        const target=requestedUrl.hash.slice(1)||document.body.dataset.scrollTarget;
         if(target)document.getElementById(target)?.scrollIntoView({behavior:navigationReduceMotion?'auto':'smooth',block:'start'});
         else if(historyMode==='pop'&&Number.isFinite(history.state?.scrollY))window.scrollTo({top:history.state.scrollY,behavior:'auto'});
         else window.scrollTo({top:0,behavior:'auto'});

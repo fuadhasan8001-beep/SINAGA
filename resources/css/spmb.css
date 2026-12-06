@@ -143,7 +143,7 @@ main .spmb-visitor-contact-details{display:grid;gap:3px;min-width:0;align-conten
 main .spmb-visitor-contact-details strong{color:var(--spmb-accent,#166534);font-size:.98em}
 main .spmb-visitor-contact-details span{color:var(--spmb-text,#43564a);font-size:.86em;overflow-wrap:anywhere}
 main .spmb-visitor-contact .spmb-whatsapp-button{grid-column:2;grid-row:3;width:auto;min-width:158px;margin:0;white-space:nowrap}
-main .spmb-visitor-contact .spmb-whatsapp-button svg{width:19px;height:19px;flex:0 0 19px;fill:currentColor}
+main .spmb-visitor-contact .spmb-whatsapp-button svg{display:block;width:20px!important;height:20px!important;min-width:20px;max-width:20px;flex:0 0 20px;fill:currentColor;color:#fff}
 @media(max-width:760px){
   main .spmb-visitor-main{grid-template-columns:minmax(0,1fr);gap:14px}
   main .spmb-visitor-poster-card .spmb-visitor-poster{width:min(100%,520px)}
@@ -183,3 +183,9 @@ main .spmb-visitor-contact .spmb-whatsapp-button svg{width:19px;height:19px;flex
 }
 
 main .spmb-visitor-announcement-body strong{color:var(--spmb-accent,#166534);font-weight:800}
+main .spmb-visitor-announcement-body em{color:var(--spmb-text,#43564a);font-style:italic}
+main .spmb-visitor-hashtags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+main .spmb-visitor-hashtags span{padding:5px 10px;border:1px solid color-mix(in srgb,var(--spmb-accent,#166534) 20%,transparent);border-radius:999px;background:color-mix(in srgb,var(--spmb-accent,#166534) 7%,var(--spmb-card-bg,#fff));color:var(--spmb-accent,#166534);font-size:.78em;font-weight:750;overflow-wrap:anywhere}
+main .spmb-registration-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:fit-content;max-width:100%;min-height:46px;margin-top:4px;padding:11px 18px;border-radius:calc(var(--spmb-radius,16px) * .65);background:var(--spmb-accent,#166534);color:#fff;font-size:.9em;font-weight:750;text-decoration:none;transition:filter .18s,transform .18s}
+main .spmb-registration-button:hover{filter:brightness(.92);transform:translateY(-1px)}
+main .spmb-registration-button:focus-visible{outline:3px solid color-mix(in srgb,var(--spmb-accent,#166534) 35%,white);outline-offset:3px}

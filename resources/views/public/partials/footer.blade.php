@@ -8,6 +8,7 @@
     }
 
     $footerWhatsappMessage = rawurlencode('Halo Admin SINAGA, saya ingin bertanya mengenai informasi SINAGA.');
+    $footerAdminMode = ($adminMode ?? false) || auth()->user()?->isAdmin();
     $hasFooterBrand = filled($footerSettings['school_name'])
         || filled($footerSettings['school_tagline'])
         || filled($footerSettings['school_logo_path']);
@@ -25,14 +26,14 @@
     $footerCopyright = collect([$footerSettings['copyright_year'], $footerSettings['copyright_name']])
         ->filter(fn ($value) => filled($value))
         ->join(' ');
-    $footerNavigationRoutes = [
-        'beranda' => 'home',
-        'profil' => 'profile',
-        'profil sekolah' => 'profile',
-        'akademik' => 'academics',
-        'pengumuman' => 'announcements',
-        'ekstrakurikuler' => 'extracurriculars',
-        'galeri' => 'gallery',
+    $footerNavigationSections = [
+        'beranda' => 'beranda',
+        'profil' => 'profil',
+        'profil sekolah' => 'profil',
+        'akademik' => 'akademik',
+        'pengumuman' => 'pengumuman',
+        'ekstrakurikuler' => 'ekstrakurikuler',
+        'galeri' => 'galeri',
     ];
 @endphp
 
@@ -42,7 +43,7 @@
             @if($hasFooterIdentity)
                 <div class="footer-identity">
                     @if($hasFooterBrand)
-                        <a class="footer-brand" href="{{ route('home') }}">
+                        <a class="footer-brand" href="{{ $footerAdminMode ? $panelRoute('admin.dashboard') : route('home') }}">
                             @if(filled($footerSettings['school_logo_path']))
                                 <img
                                     class="footer-logo"
@@ -81,9 +82,18 @@
                         @foreach($footerSettings['navigation'] as $link)
                             @php
                                 $footerNavigationKey = Str::lower(trim($link['label']));
-                                $footerNavigationUrl = isset($footerNavigationRoutes[$footerNavigationKey])
-                                    ? route($footerNavigationRoutes[$footerNavigationKey])
-                                    : $link['url'];
+                                $footerNavigationSection = $footerNavigationSections[$footerNavigationKey] ?? null;
+                                $footerNavigationUrl = $footerNavigationSection
+                                    ? ($footerAdminMode
+                                        ? match ($footerNavigationKey) {
+                                            'pengumuman' => $panelRoute('admin.content.index', 'announcement'),
+                                            'galeri' => $panelRoute('admin.content.index', 'gallery'),
+                                            default => $panelRoute('admin.dashboard').'#'.$footerNavigationSection,
+                                        }
+                                        : route('home').'#'.$footerNavigationSection)
+                                    : ($footerAdminMode && str_starts_with($link['url'], '/')
+                                        ? $panelRoute('admin.dashboard')
+                                        : $link['url']);
                             @endphp
                             <a href="{{ $footerNavigationUrl }}">{{ $link['label'] }}</a>
                         @endforeach

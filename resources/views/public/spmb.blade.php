@@ -19,6 +19,10 @@
     $posterFit = in_array($posterFitValue, ['contain','cover'], true) ? $posterFitValue : 'contain';
     $whatsapp = preg_replace('/\D+/', '', (string)($spmb?->contact_whatsapp ?? ''));
     $validWhatsapp = preg_match('/^62[0-9]{8,13}$/', $whatsapp) === 1;
+    $registrationUrl = trim((string)($spmb?->registration_url ?? ''));
+    $registrationScheme = strtolower((string)parse_url($registrationUrl, PHP_URL_SCHEME));
+    $validRegistrationUrl = filter_var($registrationUrl, FILTER_VALIDATE_URL)
+        && in_array($registrationScheme, ['http', 'https'], true);
     $announcementBlocks = [];
     foreach (preg_split('/\R\s*\R/u', trim((string)($spmb?->introduction ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $block) {
         $segments = [];
@@ -26,6 +30,15 @@
         foreach (preg_split('/\R/u', trim($block)) as $line) {
             $line = trim($line);
             if ($line === '') continue;
+
+            $isHashtagLine = preg_match('/^(?:#[\p{L}\p{N}_]+\s*)+$/u', $line) === 1;
+            if ($isHashtagLine) {
+                if (empty($segments) || $segments[array_key_last($segments)]['type'] !== 'hashtags') {
+                    $segments[] = ['type' => 'hashtags', 'items' => []];
+                }
+                $segments[array_key_last($segments)]['items'] = [...$segments[array_key_last($segments)]['items'], ...preg_split('/\s+/u', $line)];
+                continue;
+            }
 
             $isOrdered = preg_match('/^\d+[.)]\s+(.+)$/u', $line, $match) === 1;
             $isUnordered = ! $isOrdered && preg_match('/^[-*•▪◦✓✅]\s+(.+)$/u', $line, $match) === 1;
@@ -48,7 +61,12 @@
 
         array_push($announcementBlocks, ...$segments);
     }
-    $formatAnnouncementText = static fn (string $text): string => preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($text));
+    $formatAnnouncementText = static function (string $text): string {
+        $escapedText = e($text);
+        $escapedText = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $escapedText);
+
+        return preg_replace('/(?<![\p{L}\p{N}])_([^_\n]+)_(?![\p{L}\p{N}])/u', '<em>$1</em>', $escapedText);
+    };
 @endphp
 @section('title', $spmbTitle.' — '.($settings['school_name'] ?? 'SINAGA'))
 @section('content')
@@ -74,6 +92,8 @@
                         <ol class="spmb-visitor-announcement-list">@foreach($block['items'] as $item)<li>{!! $formatAnnouncementText($item) !!}</li>@endforeach</ol>
                     @elseif($block['type'] === 'unordered')
                         <ul class="spmb-visitor-announcement-list">@foreach($block['items'] as $item)<li>{!! $formatAnnouncementText($item) !!}</li>@endforeach</ul>
+                    @elseif($block['type'] === 'hashtags')
+                        <div class="spmb-visitor-hashtags" aria-label="Tag SPMB">@foreach($block['items'] as $tag)<span>{{ $tag }}</span>@endforeach</div>
                     @else
                         <p>{!! nl2br($formatAnnouncementText($block['text'])) !!}</p>
                     @endif
@@ -81,11 +101,16 @@
                     <p>Informasi SPMB belum tersedia.</p>
                 @endforelse
             </div>
+            @if($validRegistrationUrl)
+                <a class="spmb-registration-button" href="{{ $registrationUrl }}" target="_blank" rel="noopener noreferrer">
+                    <span>Daftar SPMB</span><span aria-hidden="true">→</span>
+                </a>
+            @endif
         </section>
     </div>
 
     <section class="spmb-visitor-card spmb-visitor-contact" aria-labelledby="spmbContactTitle">
-        <div class="spmb-visitor-card-heading"><h2 id="spmbContactTitle">Contact Person</h2></div>
+        <div class="spmb-visitor-card-heading"><h2 id="spmbContactTitle">Narahubung Panitia</h2></div>
         <p>Hubungi panitia SPMB untuk mendapatkan informasi lebih lanjut.</p>
         <div class="spmb-visitor-contact-details">
             @if(filled($spmb?->contact_name))<strong>{{ $spmb->contact_name }}</strong>@endif
@@ -95,8 +120,8 @@
         </div>
         @if($validWhatsapp)
             <a class="spmb-whatsapp-button" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">
-                <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M12 3a8.8 8.8 0 0 0-7.56 13.31L3.3 20.7l4.52-1.09A8.8 8.8 0 1 0 12 3Zm0 15.8a7 7 0 0 1-3.57-.98l-.26-.16-2.68.65.67-2.61-.17-.27A7 7 0 1 1 12 18.8Zm3.84-5.26c-.21-.1-1.26-.62-1.45-.69-.2-.07-.34-.1-.48.1-.14.21-.55.69-.67.83-.13.14-.25.16-.46.05-.21-.1-.89-.33-1.69-1.05-.62-.55-1.04-1.23-1.16-1.44-.12-.2-.01-.32.09-.42.09-.09.2-.24.31-.36.1-.12.13-.2.2-.34.07-.14.03-.26-.02-.36-.05-.1-.48-1.15-.66-1.58-.18-.41-.35-.35-.48-.35h-.41c-.14 0-.36.05-.55.26-.19.21-.73.72-.73 1.76s.75 2.04.85 2.18c.11.14 1.47 2.24 3.56 3.14.5.22.9.35 1.2.45.5.16.96.14 1.32.08.4-.06 1.26-.51 1.44-1 .18-.5.18-.92.13-1-.06-.09-.2-.14-.42-.25Z"/></svg>
-                <span>Hubungi Panitia</span>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" focusable="false"><path d="M12 3a8.8 8.8 0 0 0-7.56 13.31L3.3 20.7l4.52-1.09A8.8 8.8 0 1 0 12 3Zm0 15.8a7 7 0 0 1-3.57-.98l-.26-.16-2.68.65.67-2.61-.17-.27A7 7 0 1 1 12 18.8Zm3.84-5.26c-.21-.1-1.26-.62-1.45-.69-.2-.07-.34-.1-.48.1-.14.21-.55.69-.67.83-.13.14-.25.16-.46.05-.21-.1-.89-.33-1.69-1.05-.62-.55-1.04-1.23-1.16-1.44-.12-.2-.01-.32.09-.42.09-.09.2-.24.31-.36.1-.12.13-.2.2-.34.07-.14.03-.26-.02-.36-.05-.1-.48-1.15-.66-1.58-.18-.41-.35-.35-.48-.35h-.41c-.14 0-.36.05-.55.26-.19.21-.73.72-.73 1.76s.75 2.04.85 2.18c.11.14 1.47 2.24 3.56 3.14.5.22.9.35 1.2.45.5.16.96.14 1.32.08.4-.06 1.26-.51 1.44-1 .18-.5.18-.92.13-1-.06-.09-.2-.14-.42-.25Z"/></svg>
+                <span>Chat Panitia SPMB</span>
             </a>
         @endif
     </section>

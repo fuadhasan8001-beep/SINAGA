@@ -67,7 +67,7 @@
         </div>
         <div class="instagram-feed-frame">
             <iframe
-                src="https://emb.fouita.com/widget/0x593a14/ft4rol1ah"
+                src="https://emb.fouita.com/widget/0x593a14/ft4rol1ah?r=1"
                 title="Carousel Instagram Feed SMPN 1 Gondang"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"

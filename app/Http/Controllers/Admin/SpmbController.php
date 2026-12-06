@@ -25,7 +25,12 @@ class SpmbController extends Controller
     {
         $data = $request->validate([
             'poster' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+            'title' => ['required', 'string', 'max:180'],
+            'school_year' => ['nullable', 'string', 'max:30'],
             'introduction' => ['nullable', 'string', 'max:5000'],
+            'registration_url' => ['nullable', 'url', 'regex:/^https?:\/\//i', 'max:2048'],
+            'contact_name' => ['nullable', 'string', 'max:120'],
+            'contact_role' => ['nullable', 'string', 'max:120'],
             'contact_whatsapp' => ['nullable', 'string', 'max:30', 'regex:/^(?=.*\d)[0-9+().\-\s]+$/'],
         ], [
             'poster.image' => 'File poster harus berupa gambar.',
@@ -33,6 +38,8 @@ class SpmbController extends Controller
             'poster.max' => 'Ukuran poster maksimal 10 MB. Kompres gambar atau pilih file yang lebih kecil, lalu simpan kembali.',
             'poster.uploaded' => 'Poster gagal diunggah. Batas PHP saat ini lebih kecil dari file yang dipilih atau koneksi terputus. Gunakan poster maksimal 10 MB dan jalankan server lokal dengan perintah bash tools/serve.',
             'introduction.max' => 'Keterangan SPMB maksimal 5.000 karakter.',
+            'registration_url.url' => 'Tautan pendaftaran harus berupa URL yang valid.',
+            'registration_url.regex' => 'Tautan pendaftaran harus diawali dengan http:// atau https://.',
             'contact_whatsapp.max' => 'Nomor WhatsApp terlalu panjang.',
             'contact_whatsapp.regex' => 'Gunakan nomor Indonesia seperti 081234567890 atau +62 812-3456-7890.',
         ]);
@@ -75,7 +82,12 @@ class SpmbController extends Controller
             DB::transaction(function () use ($request, $settings, $data, $newPosterPath): void {
                 $settings->update([
                     'poster_path' => $newPosterPath ?: $settings->poster_path,
+                    'title' => trim($data['title']),
+                    'school_year' => filled($data['school_year'] ?? null) ? trim($data['school_year']) : null,
                     'introduction' => filled($data['introduction'] ?? null) ? trim($data['introduction']) : null,
+                    'registration_url' => filled($data['registration_url'] ?? null) ? trim($data['registration_url']) : null,
+                    'contact_name' => filled($data['contact_name'] ?? null) ? trim($data['contact_name']) : null,
+                    'contact_role' => filled($data['contact_role'] ?? null) ? trim($data['contact_role']) : null,
                     'contact_whatsapp' => $data['contact_whatsapp'] ?? null,
                     'published' => true,
                 ]);
@@ -93,7 +105,7 @@ class SpmbController extends Controller
                 ActivityLog::create([
                     'user_id' => $request->user()->id,
                     'action' => 'perbarui informasi SPMB',
-                    'detail' => 'Poster, pengumuman, dan Contact Person diperbarui',
+                    'detail' => 'Informasi pendaftaran, poster, pengumuman, dan Contact Person diperbarui',
                 ]);
             });
         } catch (Throwable $exception) {
