@@ -17,11 +17,9 @@ class Article extends Model
     public function getLastEditorDisplayNameAttribute(): ?string { return $this->lastEditor?->name ?? $this->updated_by_name; }
     public function getCoverUrlAttribute(): ?string
     {
-        if (! filled($this->cover_image) || ! Storage::disk('public')->exists($this->cover_image)) {
-            return null;
-        }
-
-        return Storage::disk('public')->url($this->cover_image);
+        return filled($this->cover_image)
+            ? Storage::disk('public')->url($this->cover_image)
+            : null;
     }
     public function scopePublished($query) { return $query->where('status','published')->whereNotNull('published_at')->where('published_at','<=',now()); }
     public function editableBy(User $user): bool { return $user->isAdmin() || ($user->active && $user->role === 'teacher' && $this->author_id === $user->id); }
