@@ -21,14 +21,34 @@
     $validWhatsapp = preg_match('/^62[0-9]{8,13}$/', $whatsapp) === 1;
     $announcementBlocks = [];
     foreach (preg_split('/\R\s*\R/u', trim((string)($spmb?->introduction ?? '')), -1, PREG_SPLIT_NO_EMPTY) as $block) {
-        $lines = array_values(array_filter(preg_split('/\R/u', trim($block)), fn ($line) => trim($line) !== ''));
-        $isList = count($lines) > 0 && collect($lines)->every(fn ($line) => preg_match('/^\s*(?:[-*•▪◦✓✅]|\d+[.)])\s+\S/u', $line) === 1);
-        $announcementBlocks[] = [
-            'type' => $isList ? (preg_match('/^\s*\d+[.)]/u', $lines[0]) === 1 ? 'ordered' : 'unordered') : 'paragraph',
-            'text' => trim($block),
-            'items' => $isList ? array_map(fn ($line) => preg_replace('/^\s*(?:[-*•▪◦✓✅]|\d+[.)])\s+/u', '', trim($line)), $lines) : [],
-        ];
+        $segments = [];
+
+        foreach (preg_split('/\R/u', trim($block)) as $line) {
+            $line = trim($line);
+            if ($line === '') continue;
+
+            $isOrdered = preg_match('/^\d+[.)]\s+(.+)$/u', $line, $match) === 1;
+            $isUnordered = ! $isOrdered && preg_match('/^[-*•▪◦✓✅]\s+(.+)$/u', $line, $match) === 1;
+
+            if ($isOrdered || $isUnordered) {
+                $type = $isOrdered ? 'ordered' : 'unordered';
+                if (empty($segments) || $segments[array_key_last($segments)]['type'] !== $type) {
+                    $segments[] = ['type' => $type, 'items' => []];
+                }
+                $segments[array_key_last($segments)]['items'][] = trim($match[1]);
+                continue;
+            }
+
+            if (empty($segments) || $segments[array_key_last($segments)]['type'] !== 'paragraph') {
+                $segments[] = ['type' => 'paragraph', 'text' => $line];
+            } else {
+                $segments[array_key_last($segments)]['text'] .= "\n".$line;
+            }
+        }
+
+        array_push($announcementBlocks, ...$segments);
     }
+    $formatAnnouncementText = static fn (string $text): string => preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($text));
 @endphp
 @section('title', $spmbTitle.' — '.($settings['school_name'] ?? 'SINAGA'))
 @section('content')
@@ -51,11 +71,11 @@
             <div class="spmb-visitor-announcement-body">
                 @forelse($announcementBlocks as $block)
                     @if($block['type'] === 'ordered')
-                        <ol class="spmb-visitor-announcement-list">@foreach($block['items'] as $item)<li>{{ $item }}</li>@endforeach</ol>
+                        <ol class="spmb-visitor-announcement-list">@foreach($block['items'] as $item)<li>{!! $formatAnnouncementText($item) !!}</li>@endforeach</ol>
                     @elseif($block['type'] === 'unordered')
-                        <ul class="spmb-visitor-announcement-list">@foreach($block['items'] as $item)<li>{{ $item }}</li>@endforeach</ul>
+                        <ul class="spmb-visitor-announcement-list">@foreach($block['items'] as $item)<li>{!! $formatAnnouncementText($item) !!}</li>@endforeach</ul>
                     @else
-                        <p>{!! nl2br(e($block['text'])) !!}</p>
+                        <p>{!! nl2br($formatAnnouncementText($block['text'])) !!}</p>
                     @endif
                 @empty
                     <p>Informasi SPMB belum tersedia.</p>

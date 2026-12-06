@@ -181,3 +181,5 @@ main .spmb-visitor-contact .spmb-whatsapp-button svg{width:19px;height:19px;flex
   main .spmb-visitor-poster-card{padding:12px}
   main .spmb-visitor-announcement .spmb-visitor-card-heading h1{font-size:clamp(1.25rem,6vw,1.6rem)}
 }
+
+main .spmb-visitor-announcement-body strong{color:var(--spmb-accent,#166534);font-weight:800}
