@@ -1026,3 +1026,6 @@ body{overflow-x:hidden;background:radial-gradient(ellipse at 8% 28%,rgba(216,242
 .office-hours-list dt{color:var(--color-muted,#64748b)}
 .office-hours-list dd{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.office-hours-list>div{grid-template-columns:1fr auto;gap:8px}}
+.footer-contact-list .footer-whatsapp-link{flex-wrap:wrap;justify-content:flex-start}
+.footer-whatsapp-link>span:first-child{flex:1 1 auto;overflow-wrap:anywhere;white-space:normal}
+.footer-whatsapp-cta{margin-left:auto}
