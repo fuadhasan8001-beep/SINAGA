@@ -58,6 +58,25 @@
 
 <section class="section" id="profil"><div class="container welcome-grid"><div class="profile-column"><div class="welcome-image profile-image-stack">@if($profilePhotoPath)<img class="{{ $profileUsesSchoolLogo ? 'profile-logo-image' : '' }}" src="{{ Storage::disk('public')->url($profilePhotoPath) }}" alt="{{ $profilePhotoAlt }}" style="max-width:100%;max-height:250px;object-fit:cover">@else<div class="photo-placeholder"><strong>Tempat foto sekolah atau kegiatan resmi</strong><span>Dokumentasi profil sekolah dapat ditambahkan oleh pengelola.</span></div>@endif @if($principalPhotoPath)<figure class="principal-photo"><img src="{{ Storage::disk('public')->url($principalPhotoPath) }}" alt="Foto kepala sekolah"><figcaption>{{ $settings['principal'] ?? 'Kepala Sekolah' }}</figcaption></figure>@endif @if(($adminMode ?? false) && auth()->user()?->isAdmin())<a class="photo-admin-action" href="{{ $panelRoute('admin.settings.edit',['section'=>'profile']) }}">Kelola Profil</a>@endif</div><div class="principal-introduction"><div class="person"><b>Kepala Sekolah</b><small>{{ $settings['principal'] ?? 'Nama kepala sekolah — perbarui dengan data resmi' }}</small></div>@if($principalGreeting !== '')<article class="greeting-card"><span class="eyebrow">Sambutan Kepala Sekolah</span><h3>{{ $settings['principal'] ?? 'Kepala Sekolah' }}</h3><p class="greeting-excerpt">{{ $principalGreetingExcerpt }}</p><a class="greeting-more" href="{{ ($adminMode ?? false) ? $panelRoute('admin.principal-greeting') : route('principal-greeting') }}">Lihat Selengkapnya</a></article>@else<article class="greeting-card greeting-card--empty"><span class="eyebrow">Sambutan Kepala Sekolah</span><p>Sambutan kepala sekolah sedang disiapkan.</p></article>@endif</div></div><div class="welcome-copy"><span class="eyebrow">Profil sekolah</span><h2>Mengenal sekolah lebih dekat</h2><p>{{ $settings['history'] ?? 'Tambahkan ringkasan sejarah dan identitas sekolah setelah informasi resmi tersedia.' }}</p>@if(filled($settings['vision'] ?? null))<h3>Visi Sekolah</h3><p>{{ $settings['vision'] }}</p>@endif @if(!empty($settings['mission']))<h3>Misi Sekolah</h3><ol class="mission-list">@foreach(is_array($settings['mission']) ? $settings['mission'] : preg_split('/\\r?\\n/', $settings['mission']) as $mission)@if(filled($mission))<li>{{ $mission }}</li>@endif @endforeach</ol>@endif</div></div></section>
 
+<section class="section instagram-feed-section" id="instagram-feed" aria-labelledby="instagramFeedTitle">
+    <div class="container">
+        <div class="section-head">
+            <span class="eyebrow">Media Sosial</span>
+            <h2 id="instagramFeedTitle">Kegiatan sekolah di Instagram</h2>
+            <p>Ikuti dokumentasi dan kabar terbaru dari SMPN 1 Gondang.</p>
+        </div>
+        <div class="instagram-feed-frame">
+            <iframe
+                src="https://emb.fouita.com/widget/0x593a14/ft4rol1ah"
+                title="Carousel Instagram Feed SMPN 1 Gondang"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="encrypted-media"
+            ></iframe>
+        </div>
+    </div>
+</section>
+
 @php
     $academicGroups = [
         'Kegiatan Pembelajaran' => $learningActivities,
