@@ -27,7 +27,7 @@
         ->join(' ');
 @endphp
 
-<footer class="footer">
+<footer class="footer" id="site-footer">
     <div class="container">
         <div class="footer-grid footer-grid--{{ max(1, $footerGridColumns) }}">
             @if($hasFooterIdentity)

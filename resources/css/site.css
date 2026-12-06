@@ -315,9 +315,11 @@ h1,h2,h3{color:#25352d;letter-spacing:-.04em}
   .footer-grid.footer-grid--1{grid-template-columns:minmax(0,1fr)}
   .footer-grid.footer-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-grid.footer-grid--1>.footer-contact,.footer-grid.footer-grid--2>.footer-contact{grid-column:auto}
-  .footer-grid>.footer-navigation{gap:28px}
-  .footer-contact{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;align-items:start}
+  .footer-grid>.footer-navigation{grid-template-columns:minmax(0,1fr);gap:28px}
+  .footer-grid.footer-grid--3>.footer-contact{grid-column:1/-1}
+  .footer-contact{display:block}
   .footer-contact h2{grid-column:1/-1}
+  .footer-contact-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-social{margin-top:0}
 }
 @media(max-width:650px){
@@ -329,6 +331,7 @@ h1,h2,h3{color:#25352d;letter-spacing:-.04em}
   .footer-social-icon{width:42px;height:42px}
   .footer-social-copy span{font-size:.84rem}
   .footer-contact-list .footer-contact-item{grid-template-columns:42px minmax(0,1fr);gap:10px}
+  .footer-contact-list{grid-template-columns:minmax(0,1fr)}
   .footer-contact-list .footer-contact-item--card,.footer-contact-list .footer-contact-item--whatsapp{padding:9px 11px}
   .footer-contact-icon{width:42px;height:42px}
   .footer-contact{grid-column:auto;display:block}
