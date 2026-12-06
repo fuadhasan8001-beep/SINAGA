@@ -25,6 +25,15 @@
     $footerCopyright = collect([$footerSettings['copyright_year'], $footerSettings['copyright_name']])
         ->filter(fn ($value) => filled($value))
         ->join(' ');
+    $footerNavigationRoutes = [
+        'beranda' => 'home',
+        'profil' => 'profile',
+        'profil sekolah' => 'profile',
+        'akademik' => 'academics',
+        'pengumuman' => 'announcements',
+        'ekstrakurikuler' => 'extracurriculars',
+        'galeri' => 'gallery',
+    ];
 @endphp
 
 <footer class="footer" id="site-footer">
@@ -70,7 +79,13 @@
                     <h2 id="footer-explore-title">Jelajahi</h2>
                     <nav class="footer-links" aria-label="Navigasi footer">
                         @foreach($footerSettings['navigation'] as $link)
-                            <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
+                            @php
+                                $footerNavigationKey = Str::lower(trim($link['label']));
+                                $footerNavigationUrl = isset($footerNavigationRoutes[$footerNavigationKey])
+                                    ? route($footerNavigationRoutes[$footerNavigationKey])
+                                    : $link['url'];
+                            @endphp
+                            <a href="{{ $footerNavigationUrl }}">{{ $link['label'] }}</a>
                         @endforeach
                     </nav>
                 </section>

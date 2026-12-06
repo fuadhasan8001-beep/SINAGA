@@ -301,6 +301,11 @@ h1,h2,h3{color:#25352d;letter-spacing:-.04em}
 .footer-whatsapp-cta{white-space:nowrap}
 .copyright{align-items:center;flex-wrap:wrap;gap:12px;line-height:1.6}
 .copyright-note{max-width:48%;margin-left:auto;text-align:right;overflow-wrap:anywhere}
+@media(min-width:851px){
+  .footer-whatsapp-link>span:first-child{white-space:nowrap;overflow-wrap:normal}
+  .footer-contact-list .footer-whatsapp-link{gap:5px;font-size:.68rem}
+  .footer-whatsapp-cta{padding:5px 7px;font-size:.58rem}
+}
 @media(max-width:850px){
   .container{width:min(100% - 40px,740px)}
   .hero-grid{grid-template-columns:1fr .85fr;gap:32px}
@@ -314,6 +319,7 @@ h1,h2,h3{color:#25352d;letter-spacing:-.04em}
   .footer-grid.footer-grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-grid.footer-grid--3,.footer-grid.footer-grid--4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-grid.footer-grid--3>.footer-contact{grid-column:1/-1}
+  .footer-grid.footer-grid--4>.footer-contact{grid-column:auto}
   .footer-contact{display:block}
   .footer-contact h2{grid-column:1/-1}
   .footer-contact-list{grid-template-columns:minmax(0,1fr)}
