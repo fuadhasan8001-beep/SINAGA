@@ -297,7 +297,12 @@ h1,h2,h3{color:#25352d;letter-spacing:-.04em}
 .footer-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}
 .footer-social a{padding:6px 10px;border:1px solid rgba(197,213,202,.32);border-radius:999px;color:#e2ece5;font-size:.72rem;font-weight:650;transition:background .15s,border-color .15s}
 .footer-social a:hover{border-color:#f1e58a;background:rgba(241,229,138,.1);color:#f1e58a}
-.copyright{align-items:flex-start;gap:12px;line-height:1.6}
+.footer-grid>*{min-width:0}
+.footer-links a:focus-visible,.footer-contact-list a:focus-visible{outline:3px solid rgba(134,217,165,.65);outline-offset:3px;border-radius:3px}
+.footer-whatsapp-link>span:first-child{overflow-wrap:anywhere;white-space:normal}
+.footer-whatsapp-cta{white-space:nowrap}
+.copyright{align-items:center;flex-wrap:wrap;gap:12px;line-height:1.6}
+.copyright-note{max-width:48%;margin-left:auto;text-align:right;overflow-wrap:anywhere}
 @media(max-width:850px){
   .container{width:min(100% - 40px,740px)}
   .hero-grid{grid-template-columns:1fr .85fr;gap:32px}
@@ -330,7 +335,10 @@ h1,h2,h3{color:#25352d;letter-spacing:-.04em}
   .footer-contact h2{margin-bottom:12px}
   .footer-social{margin-top:16px}
   .footer-brand-name{font-size:.94rem}
-  .copyright{font-size:.7rem}
+  .copyright{align-items:flex-start;flex-direction:column;gap:9px;font-size:.7rem}
+  .copyright-primary{flex-wrap:wrap;gap:8px}
+  .copyright-note{max-width:none;margin-left:0;text-align:left}
+  .footer-watermark{padding-left:0;border-left:0}
   .nav{height:66px}
   .nav-links{top:66px;box-shadow:0 12px 20px rgba(20,50,30,.08)}
   .nav-links a{font-size:.9rem}
