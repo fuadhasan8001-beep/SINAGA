@@ -17,7 +17,7 @@ class Article extends Model
     public function getLastEditorDisplayNameAttribute(): ?string { return $this->lastEditor?->name ?? $this->updated_by_name; }
     public function getCoverUrlAttribute(): ?string
     {
-        return filled($this->cover_image)
+        return filled($this->cover_image) && Storage::disk('public')->exists($this->cover_image)
             ? Storage::disk('public')->url($this->cover_image)
             : null;
     }

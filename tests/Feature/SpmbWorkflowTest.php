@@ -23,9 +23,12 @@ class SpmbWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Poster SPMB')
             ->assertSee('Pengumuman')
-            ->assertSee('Contact person')
+            ->assertSee('Narahubung panitia')
             ->assertSee('name="poster"', false)
+            ->assertSee('name="title"', false)
             ->assertSee('name="introduction"', false)
+            ->assertSee('name="contact_name"', false)
+            ->assertSee('name="contact_role"', false)
             ->assertSee('name="contact_whatsapp"', false)
             ->assertSee('Simpan Perubahan')
             ->assertDontSee('Jadwal pendaftaran')
@@ -57,6 +60,8 @@ class SpmbWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($admin)->put(route('admin.spmb.dashboard.update'), [
+            'title' => 'Informasi SPMB lama',
+            'school_year' => '2027/2028',
             'poster' => UploadedFile::fake()->image('poster-baru.png', 900, 1200),
             'introduction' => "Pendaftaran tahun ini dibuka.\nSilakan siapkan berkas.",
             'contact_whatsapp' => '0812-3456-7890',
@@ -81,7 +86,7 @@ class SpmbWorkflowTest extends TestCase
             ->assertSee('Informasi SPMB lama')
             ->assertDontSee('Jadwal pendaftaran')
             ->assertDontSee('Informasi tambahan')
-            ->assertSee('Contact Person')
+            ->assertSee('Narahubung Panitia')
             ->assertSee('https://wa.me/6281234567890')
             ->assertDontSee('Dokumentasi')
             ->assertDontSee('admin-sidebar');
@@ -121,7 +126,7 @@ class SpmbWorkflowTest extends TestCase
             ->assertSee('Jalur prestasi')
             ->assertSee('Panitia Penerimaan')
             ->assertSee('+6281234567890')
-            ->assertSee('Hubungi Panitia');
+            ->assertSee('Chat Panitia SPMB');
         $html = $response->getContent();
         $posterPosition = strpos($html, 'spmb-visitor-poster-card');
         $announcementPosition = strpos($html, 'spmb-visitor-announcement');
@@ -245,6 +250,7 @@ class SpmbWorkflowTest extends TestCase
             ->assertDontSee('Formulir SPMB');
 
         $this->actingAs($admin)->put(route('admin.spmb.dashboard.update'), [
+            'title' => 'Penerimaan Murid Baru',
             'introduction' => 'Pengumuman baru',
         ])->assertRedirect()->assertSessionHas('success');
 

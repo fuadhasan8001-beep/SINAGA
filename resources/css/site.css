@@ -218,6 +218,7 @@ h1,h2,h3{color:#25352d;letter-spacing:-.04em}
 .gallery-placeholder{min-height:220px;border:1px dashed #bfd3c3;border-radius:4px;background:#f4f8f5}
 .gallery-placeholder strong{color:#203b28}
 .contact-grid{grid-template-columns:.82fr 1.18fr;gap:clamp(38px,6vw,76px)}
+.contact-grid>*{min-width:0}
 .contact-panel{padding-top:20px;border-top:2px solid #15803d}
 .contact-row{padding:14px 0;border-bottom-color:#e4ebe5}
 .contact-row b{margin-bottom:3px;color:#203b28}

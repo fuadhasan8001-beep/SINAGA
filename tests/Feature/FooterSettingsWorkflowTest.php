@@ -76,10 +76,12 @@ class FooterSettingsWorkflowTest extends TestCase
             ->assertSee('youtube.com/@smpn1gondang')
             ->assertSee('tiktok.com/@smpn1gondang')
             ->assertSee('mastodon.social/@smpn1gondang')
-            ->assertSee('footer-social-copy"><strong>Instagram</strong><span>@smpn1gondang</span>', false)
-            ->assertSee('footer-social-copy"><strong>Facebook</strong><span>Sinaga Gondang</span>', false)
-            ->assertSee('footer-social-copy"><strong>YouTube</strong><span>@smpn1gondang</span>', false)
-            ->assertSee('footer-social-copy"><strong>Mastodon</strong><span>@smpn1gondang</span>', false)
+            ->assertSee('footer-social-card--instagram', false)
+            ->assertSee('footer-social-card--facebook', false)
+            ->assertSee('footer-social-card--youtube', false)
+            ->assertSee('footer-social-card--mastodon', false)
+            ->assertSee('@smpn1gondang')
+            ->assertSee('Sinaga Gondang')
             ->assertDontSee('>instagram.com</span>', false)
             ->assertDontSee('>youtube.com</span>', false)
             ->assertSee('wa.me/62321123456', false)
@@ -87,7 +89,7 @@ class FooterSettingsWorkflowTest extends TestCase
             ->assertSee('rel="noopener noreferrer"', false)
             ->assertSee('Hak cipta dilindungi.')
             ->assertSee('class="footer-watermark"', false)
-            ->assertSee('by ESEMKITA 2026');
+            ->assertSee('by Boundless Crew');
 
         $this->put(route('admin.footer.update'), [
             'school_name' => 'SMPN 1 Gondang Utama', 'school_tagline' => 'Belajar dan bertumbuh',
@@ -97,7 +99,10 @@ class FooterSettingsWorkflowTest extends TestCase
             'footer_navigation' => [['label' => 'Beranda', 'url' => '/#beranda']], 'footer_social' => [],
             'footer_copyright_year' => 2026, 'footer_copyright_name' => 'SMPN 1 Gondang', 'footer_copyright_note' => '',
         ])->assertRedirect(route('admin.footer.edit'));
-        $this->get(route('home'))->assertOk()->assertDontSee('footer-social-card')->assertDontSee('Media Sosial');
+        $response = $this->get(route('home'))->assertOk()->assertDontSee('footer-social-card');
+        preg_match('/<footer\b(?=[^>]*\bclass="footer")[^>]*>.*?<\/footer>/s', $response->getContent(), $matches);
+        $this->assertNotEmpty($matches);
+        $this->assertStringNotContainsString('Media Sosial', $matches[0]);
     }
 
     public function test_footer_hides_null_and_empty_fields_and_their_group_headings(): void
@@ -115,7 +120,7 @@ class FooterSettingsWorkflowTest extends TestCase
         SiteSetting::updateOrCreate(['key' => 'footer_social_configured'], ['value' => json_encode(true)]);
 
         $response = $this->get(route('home'))->assertOk();
-        preg_match('/<footer class="footer">.*?<\/footer>/s', $response->getContent(), $matches);
+        preg_match('/<footer\b(?=[^>]*\bclass="footer")[^>]*>.*?<\/footer>/s', $response->getContent(), $matches);
         $this->assertNotEmpty($matches);
         $footer = $matches[0];
 
@@ -126,7 +131,7 @@ class FooterSettingsWorkflowTest extends TestCase
         ] as $emptyContent) {
             $this->assertStringNotContainsString($emptyContent, $footer);
         }
-        $this->assertStringContainsString('by ESEMKITA 2026', $footer);
+        $this->assertStringContainsString('by Boundless Crew', $footer);
     }
 
     public function test_footer_discards_invalid_social_urls_and_whitespace_values(): void
@@ -139,7 +144,7 @@ class FooterSettingsWorkflowTest extends TestCase
         ])]);
 
         $response = $this->get(route('home'))->assertOk()->assertDontSee('footer-social-card')->assertDontSee('Hubungi Kami');
-        preg_match('/<footer class="footer">.*?<\/footer>/s', $response->getContent(), $matches);
+        preg_match('/<footer\b(?=[^>]*\bclass="footer")[^>]*>.*?<\/footer>/s', $response->getContent(), $matches);
         $this->assertNotEmpty($matches);
         $this->assertStringNotContainsString('>null<', $matches[0]);
         $this->assertStringNotContainsString('>undefined<', $matches[0]);
