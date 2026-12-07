@@ -107,7 +107,7 @@ CSS publik yang dipindahkan ke `resources/css/site.css` berasal dari desain sebe
 
 ## Deployment
 
-GitHub Pages hanya melayani file statis dan tidak menjalankan Laravel/PHP. Workflow penerbitan Pages lama sudah diganti dengan workflow CI Laravel. Untuk menjalankan situs, gunakan host PHP yang document root-nya menunjuk ke direktori `public/`, siapkan PHP 8.3+, Composer, Node.js untuk build aset, database SQLite/MySQL, dan storage persisten. Jangan mengekspos root repository atau file `.env` ke web.
+GitHub Pages hanya melayani file statis dan tidak menjalankan Laravel/PHP. Workflow penerbitan Pages lama sudah diganti dengan workflow CI Laravel. Untuk deployment paket ini gunakan MySQL/MariaDB, PHP 8.3+, Composer, dan host dengan document root ke `public/`; siapkan storage persisten. Buat database MySQL kosong dengan charset `utf8mb4`, impor `database/sinaga-mysql.sql`, lalu atur `.env` production (`DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) menggunakan kredensial dari panel host. Jangan jalankan migrasi ke database yang sudah diimpor sebelum memastikan tabel migrasi cocok; ekspor ini sudah mencakup skema dan tabel `migrations`. Jangan mengekspos root repository atau file `.env` ke web.
 
 Pada production:
 
