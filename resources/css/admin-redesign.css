@@ -441,6 +441,7 @@ body{background:#edf8f0;color:#26372e}
 .principal-greeting-media-help{align-self:start;min-height:2.8em}
 .principal-greeting-media-card .secondary{align-self:end;justify-self:stretch;width:100%;box-sizing:border-box}
 .profile-settings-hint{color:#64746a;font-size:.77rem;font-weight:500;line-height:1.5}
+.admin-manage .whatsapp-contact-editor{grid-column:1/-1;display:grid;gap:12px;min-width:0}.whatsapp-contact-editor h2{margin:0;color:#263d2c;font-size:1rem}.whatsapp-contact-editor p{margin:4px 0 0}.whatsapp-contact-list{display:grid;gap:10px}.whatsapp-contact-row{display:flex;align-items:flex-end;gap:10px;min-width:0}.whatsapp-contact-row label{display:grid;flex:1;gap:6px;min-width:0;color:#33483a;font-size:.88rem;font-weight:700}.whatsapp-contact-row input{width:100%;min-width:0;height:46px;min-height:46px;border:1px solid #cbd8ce;border-radius:8px;padding:10px 13px}.whatsapp-contact-remove,.whatsapp-contact-add{min-height:42px;border-radius:9px;cursor:pointer}.whatsapp-contact-add{justify-self:start}.whatsapp-contact-error{color:#b42318}
 .profile-settings-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding-top:22px}
 .profile-settings-actions .primary,.profile-settings-actions .secondary{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:10px 16px}
 @media(max-width:900px){.profile-settings-identity-grid,.profile-settings-vision-mission-grid{gap:14px}.principal-greeting-media-card{padding:13px}}

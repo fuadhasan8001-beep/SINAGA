@@ -157,9 +157,60 @@
 <form method="post" action="{{ $panelRoute('admin.settings.update') }}" class="panel profile-form">@csrf @method('PUT')<input type="hidden" name="section" value="contact">
 @foreach($activeGroup['keys'] as $key)
 @php $label = $fields[$key]; @endphp
+@if($key === 'phone')
+@php($contactNumbers = old('whatsapp_contacts', array_column($whatsappContacts, 'number')))
+<section class="whatsapp-contact-editor" aria-labelledby="whatsappContactsTitle">
+    <div><h2 id="whatsappContactsTitle">{{ $label }}</h2><p class="profile-settings-hint">Tambahkan satu nomor untuk setiap admin. Label Admin 1, Admin 2, dan seterusnya dibuat otomatis.</p></div>
+    <div class="whatsapp-contact-list" data-whatsapp-contact-list>
+        @foreach(is_array($contactNumbers) ? $contactNumbers : [] as $index => $number)
+        <div class="whatsapp-contact-row" data-whatsapp-contact-row>
+            <label><span data-whatsapp-admin-label>Admin {{ $index + 1 }}</span><input type="tel" name="whatsapp_contacts[{{ $index }}]" value="{{ $number }}" placeholder="081234567890" autocomplete="tel"></label>
+            @if($index > 0)<button class="secondary whatsapp-contact-remove" type="button" data-whatsapp-contact-remove aria-label="Hapus Admin {{ $index + 1 }}">Hapus</button>@endif
+        </div>
+        @endforeach
+    </div>
+    <button class="secondary whatsapp-contact-add" type="button" data-whatsapp-contact-add>＋ Tambah nomor admin</button>
+    @foreach($errors->getMessages() as $errorKey => $messages) @if(str_starts_with($errorKey, 'whatsapp_contacts'))<small class="profile-settings-hint whatsapp-contact-error">{{ $messages[0] }}</small>@break @endif @endforeach
+</section>
+@else
 <label>{{ $label }}@if(in_array($key,$textareaKeys,true) || $key === 'office_hours')<textarea name="settings[{{ $key }}]" rows="{{ $key === 'office_hours' ? 5 : 3 }}">{{ old('settings.'.$key,$settings[$key]??'') }}</textarea>@if($key === 'office_hours')<small class="profile-settings-hint">Tulis jam pelayanan dengan bebas, misalnya “Senin–Kamis: 07.30–13.30”. Teks ini akan ditampilkan di website.</small>@endif @else<input name="settings[{{ $key }}]" value="{{ old('settings.'.$key,$settings[$key]??'') }}">@endif</label>
+@endif
 @endforeach
 <div class="actions"><a class="secondary" href="{{ $panelRoute('admin.settings.edit',['section'=>'contact']) }}">Batal</a><button class="primary">Simpan {{ strtolower($activeGroup['title']) }}</button></div></form>
+<script>
+document.querySelectorAll('[data-whatsapp-contact-list]').forEach((list) => {
+    const updateRows = () => list.querySelectorAll('[data-whatsapp-contact-row]').forEach((row, index) => {
+        row.querySelector('input').name = `whatsapp_contacts[${index}]`;
+        row.querySelector('[data-whatsapp-admin-label]').textContent = `Admin ${index + 1}`;
+        let remove = row.querySelector('[data-whatsapp-contact-remove]');
+        if (index > 0 && !remove) {
+            remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'secondary whatsapp-contact-remove';
+            remove.dataset.whatsappContactRemove = '';
+            remove.textContent = 'Hapus';
+            row.append(remove);
+        } else if (index === 0 && remove) {
+            remove.remove();
+        }
+    });
+    list.closest('.whatsapp-contact-editor').querySelector('[data-whatsapp-contact-add]').addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.className = 'whatsapp-contact-row';
+        row.dataset.whatsappContactRow = '';
+        row.innerHTML = '<label><span data-whatsapp-admin-label></span><input type="tel" placeholder="081234567890" autocomplete="tel"></label>';
+        list.append(row);
+        updateRows();
+        row.querySelector('input').focus();
+    });
+    list.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-whatsapp-contact-remove]')) return;
+        event.target.closest('[data-whatsapp-contact-row]').remove();
+        updateRows();
+    });
+    updateRows();
+});
+</script>
 @endif
 @if($section === 'academic')
 @php($academicGroups=['learning_activity'=>'Kegiatan Pembelajaran','education_calendar'=>'Kalender Pendidikan','academic_program'=>'Program Ekstrakurikuler','academic_assessment'=>'Asesmen Akademik'])

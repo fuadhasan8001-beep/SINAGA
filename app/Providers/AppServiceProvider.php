@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\SiteSetting;
 use App\Support\FooterDefaults;
+use App\Support\WhatsAppContacts;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use App\Support\PanelRoute;
@@ -86,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
                 'phone_alternative' => $cleanText($settings->get('phone_alternative')),
                 'email' => $cleanText($settings->get('email')),
                 'phone' => $cleanText($settings->get('phone')),
+                'whatsapp_contacts' => WhatsAppContacts::parse($settings->get('phone')),
                 'navigation' => $navigation,
                 'social' => $social,
                 'copyright_year' => $cleanText($settings->get('footer_copyright_year')),

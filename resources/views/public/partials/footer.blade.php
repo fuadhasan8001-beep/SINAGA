@@ -1,13 +1,6 @@
 @php
-    $footerWhatsappNumber = preg_replace('/\D+/', '', (string) ($footerSettings['phone'] ?? ''));
-
-    if (str_starts_with($footerWhatsappNumber, '0')) {
-        $footerWhatsappNumber = '62'.substr($footerWhatsappNumber, 1);
-    } elseif (str_starts_with($footerWhatsappNumber, '8')) {
-        $footerWhatsappNumber = '62'.$footerWhatsappNumber;
-    }
-
     $footerWhatsappMessage = rawurlencode('Halo Admin SINAGA, saya ingin bertanya mengenai informasi SINAGA.');
+    $footerWhatsappContacts = $footerSettings['whatsapp_contacts'] ?? \App\Support\WhatsAppContacts::parse($footerSettings['phone'] ?? null);
     $footerAdminMode = ($adminMode ?? false) || auth()->user()?->isAdmin();
     $hasFooterBrand = filled($footerSettings['school_name'])
         || filled($footerSettings['school_tagline'])
@@ -210,7 +203,7 @@
                             </p>
                         @endif
 
-                        @if(filled($footerSettings['phone']))
+                        @if($footerWhatsappContacts !== [])
                             <p class="footer-contact-item footer-contact-item--whatsapp">
                                 <span class="footer-contact-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" focusable="false">
@@ -220,23 +213,27 @@
                                 </span>
                                 <span class="footer-contact-copy">
                                     <span>WhatsApp</span>
-                                    @if(strlen($footerWhatsappNumber) >= 9 && strlen($footerWhatsappNumber) <= 15)
+                                    @foreach($footerWhatsappContacts as $contact)
+                                        @php($footerWhatsappNumber = \App\Support\WhatsAppContacts::internationalNumber($contact['number']))
+                                        <span class="footer-whatsapp-contact">
+                                            <strong>{{ $contact['label'] }}</strong>
+                                            @if($footerWhatsappNumber)
                                         <a
                                             class="footer-whatsapp-link"
                                             href="https://wa.me/{{ $footerWhatsappNumber }}?text={{ $footerWhatsappMessage }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >
-                                            <span>{{ $footerSettings['phone'] }}</span>
+                                            <span>{{ $contact['number'] }}</span>
                                             <span class="footer-whatsapp-cta">
                                                 Chat sekarang <span aria-hidden="true">&gt;&gt;</span>
                                             </span>
                                         </a>
-                                    @else
-                                        <a href="tel:{{ preg_replace('/[^+0-9]/', '', $footerSettings['phone']) }}">
-                                            {{ $footerSettings['phone'] }}
-                                        </a>
-                                    @endif
+                                            @else
+                                                <span>{{ $contact['number'] }}</span>
+                                            @endif
+                                        </span>
+                                    @endforeach
                                 </span>
                             </p>
                         @endif
